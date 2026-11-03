@@ -10,7 +10,7 @@ These are three Python projects covering anomaly detection, protocol analysis, a
 
 ## Projects
 
-| # | Project | Technique | Key Skills |
+| S/N | Project | Technique | Key Skills |
 |---|---------|-----------|------------|
 | [1](project1_anomaly_detector/) | **ICS Sensor Anomaly Detector** | Unsupervised ML (Isolation Forest) | scikit-learn, anomaly detection, pandas |
 | [2](project2_scada_analyzer/) | **SCADA Modbus Protocol Analyzer** | Rule-based IDS, packet parsing | Network protocols, Modbus TCP, struct |
@@ -20,7 +20,7 @@ These are three Python projects covering anomaly detection, protocol analysis, a
 
 ## Why these three projects
 
-**Project 1** came from a simple observation: most ICS anomaly detection research assumes you have labelled attack data to train on. In the real world, you almost never do. So I wanted to try an unsupervised approach: Isolation Forest — that learns what "normal" looks like and flags deviations. The simulated sensor data (temperature, pressure, flow rate, pH, valve position) mirrors what you'd actually monitor in a chemical process.
+**Project 1** came from a simple observation: most ICS anomaly detection research assumes you have labelled attack data to train on. In the real world, you almost never do. So I wanted to try an unsupervised approach: Isolation Forest that learns what "normal" looks like and flags deviations. The simulated sensor data (temperature, pressure, flow rate, pH, valve position) mirrors what you'd actually monitor in a chemical process.
 
 **Project 2** is about Modbus TCP, which is arguably the most dangerous protocol in the OT world right now, designed in 1979 with zero authentication or encryption, still running in thousands of facilities. I built a packet parser and rule-based detector from scratch using Python's struct module. No external Modbus library because I wanted to understand the protocol at the byte level.
 
