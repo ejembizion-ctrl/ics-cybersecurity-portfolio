@@ -1,71 +1,57 @@
 # ICS / OT Cybersecurity Portfolio
 
-I built these tools to explore a question that genuinely interests me: what does a cyberattack on an industrial plant actually look like from a data perspective, and can we catch it automatically?
+Three educational Python projects for analysing industrial-control-system telemetry, Modbus traffic, and NVD vulnerability data.
 
-My background is in Chemical Engineering, so I've spent time around the kinds of systems these projects target, such as reactors, control valves, treatment plants, process sensors. When I pivoted into cybersecurity, ICS/OT security felt like the most natural place to focus. Most people coming into this field haven't stood next to a PLC or run a HAZOP but I have, and that shapes how I think about these problems.
+## Project structure
 
-These are three Python projects covering anomaly detection, protocol analysis, and vulnerability intelligence for industrial environments.
+| Project | Purpose | Run from |
+|---|---|---|
+| [project1_anomaly_detector](project1_anomaly_detector/) | Chronological sensor anomaly detection | `project1_anomaly_detector/` |
+| [project2_scada_analyzer](project2_scada_analyzer/) | Modbus TCP parsing and rule detection | `project2_scada_analyzer/` |
+| [project3_threat_dashboard](project3_threat_dashboard/) | NVD enrichment and ICS risk reporting | `project3_threat_dashboard/` |
 
----
+## Quick start
 
-## Projects
-
-| S/N | Project | Technique | Key Skills |
-|---|---------|-----------|------------|
-| [1](project1_anomaly_detector/) | **ICS Sensor Anomaly Detector** | Unsupervised ML (Isolation Forest) | scikit-learn, anomaly detection, pandas |
-| [2](project2_scada_analyzer/) | **SCADA Modbus Protocol Analyzer** | Rule-based IDS, packet parsing | Network protocols, Modbus TCP, struct |
-| [3](project3_threat_dashboard/) | **ICS Threat Intelligence Dashboard** | CVE scoring, API integration | NVD API, risk modelling, HTML reporting |
-
----
-
-## Why these three projects
-
-**Project 1** came from a simple observation: most ICS anomaly detection research assumes you have labelled attack data to train on. In the real world, you almost never do. So I wanted to try an unsupervised approach: Isolation Forest that learns what "normal" looks like and flags deviations. The simulated sensor data (temperature, pressure, flow rate, pH, valve position) mirrors what you'd actually monitor in a chemical process.
-
-**Project 2** is about Modbus TCP, which is arguably the most dangerous protocol in the OT world right now, designed in 1979 with zero authentication or encryption, still running in thousands of facilities. I built a packet parser and rule-based detector from scratch using Python's struct module. No external Modbus library because I wanted to understand the protocol at the byte level.
-
-**Project 3** is more practical: a tool that pulls CVE data from the NIST NVD API for the major ICS vendors (Siemens, Schneider Electric, Rockwell, Honeywell, ABB) and applies a risk scoring model tuned for OT environments. Standard CVSS scores underweight availability impact and network accessibility in ways that matter a lot more in industrial settings than in IT.
-
----
-
-## Attack scenarios covered
-
-- Sensor flatline spoofing: attacker replays a constant value to hide a real process change (Stuxnet-style)
-- Unauthorised PLC write commands: valve forced open remotely (mirrors TRITON/TRISIS)
-- Replay attacks: recycling old sensor readings to mask current plant state
-- Modbus reconnaissance: sequential register scanning from an unknown host
-- Safety boundary manipulation: writing extreme values to low-address registers
-- Unknown device communication with PLCs
-
----
-
-## Quickstart
+Create and activate a virtual environment, then install the shared requirements:
 
 ```bash
-git clone https://github.com/ejembizion-ctrl/ics-cybersecurity-portfolio
-cd ics-cybersecurity-portfolio
-
-# Project 1: Anomaly Detector
-cd project1_anomaly_detector
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS/Linux:
+# source .venv/bin/activate
 pip install -r requirements.txt
-python generate_data.py && python detector.py
-
-# Project 2: SCADA Analyzer
-cd ../project2_scada_analyzer
-python modbus_analyzer.py
-
-# Project 3: Threat Dashboard
-cd ../project3_threat_dashboard
-pip install -r requirements.txt
-python threat_dashboard.py --offline   # or without --offline for live NVD data
 ```
 
----
+Run each project from its own directory so relative input and output paths are predictable:
 
-## References
+```bash
+cd project1_anomaly_detector
+python generate_data.py --seed 42 --test-start 700 --output data/ics_sensor_data.csv
+python detector.py --data data/ics_sensor_data.csv --results results
 
-- NIST SP 800-82 Rev 3: Guide to OT Security
-- ICS-CERT / CISA ICS Advisories
-- Dragos Year in Review: OT Cybersecurity
-- E-ISAC / Idaho National Laboratory ICS threat reports
-- Liu et al. (2008): Isolation Forest (IEEE ICDM)
+cd ../project2_scada_analyzer
+python modbus_analyzer.py --packets 200 --seed 7 --results results
+
+cd ../project3_threat_dashboard
+python threat_dashboard.py --offline
+# Remove --offline to query NVD.
+```
+
+## Tests
+
+```bash
+pytest -q
+```
+
+## Data and model notes
+
+- Synthetic sensor data is documented in [project1_anomaly_detector/README.md](project1_anomaly_detector/README.md).
+- Project 1 uses a chronological holdout: the first 70% is used for training and the final 30% is held out. Only normal-labelled rows in the training segment fit the scaler and Isolation Forest.
+- The attack labels describe synthetic scenarios, not validated real incidents.
+- Project 2 is a packet-simulation and rule-based demonstration, not a production IDS.
+- Project 3 is an experimental prioritisation aid. Its risk formula is not a vendor, CISA, or NIST score.
+
+## Requirements
+
+Python 3.10 or newer is recommended. See `requirements.txt`.

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "CVE-2023-1709",
+    "vendor": "Honeywell",
+    "description": "Honeywell Experion PKS C300 Controller has an out-of-bounds write vulnerability that could allow a remote attacker to execute arbitrary code.",
+    "cvss_score": 9.8,
+    "cvss_vector": "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "severity": "CRITICAL",
+    "published": "2023-04-04",
+    "cwe": "CWE-787",
+    "affected_product": "Experion PKS C300",
+    "risk_score": 98.80000000000001
+  },
+  {
+    "id": "CVE-2023-3595",
+    "vendor": "Rockwell Automation",
+    "description": "Rockwell Automation ControlLogix 1756 EtherNet/IP Communication Module allows remote code execution via specially crafted CIP messages. Exploited in the wild.",
+    "cvss_score": 9.8,
+    "cvss_vector": "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "severity": "CRITICAL",
+    "published": "2023-07-12",
+    "cwe": "CWE-787",
+    "affected_product": "ControlLogix 1756",
+    "risk_score": 98.80000000000001
+  },
+  {
+    "id": "CVE-2023-38380",
+    "vendor": "Siemens",
+    "description": "A vulnerability in Siemens SIMATIC S7-300 PLCs allows remote attackers to cause denial of service via crafted Modbus packets.",
+    "cvss_score": 9.1,
+    "cvss_vector": "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "severity": "CRITICAL",
+    "published": "2023-09-12",
+    "cwe": "CWE-400",
+    "affected_product": "SIMATIC S7-300",
+    "risk_score": 94.6
+  },
+  {
+    "id": "CVE-2022-3752",
+    "vendor": "Rockwell Automation",
+    "description": "An improper input validation vulnerability in Rockwell Automation FactoryTalk Linx may allow an unauthenticated threat actor to send malformed CIP requests.",
+    "cvss_score": 8.8,
+    "cvss_vector": "AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+    "severity": "HIGH",
+    "published": "2022-11-03",
+    "cwe": "CWE-20",
+    "affected_product": "FactoryTalk Linx",
+    "risk_score": 87.80000000000001
+  },
+  {
+    "id": "CVE-2023-27975",
+    "vendor": "Schneider Electric",
+    "description": "Schneider Electric PowerLogic ION monitors have a CWE-306 (missing authentication) that allows remote attackers to change device configuration.",
+    "cvss_score": 8.1,
+    "cvss_vector": "AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "severity": "HIGH",
+    "published": "2023-03-21",
+    "cwe": "CWE-306",
+    "affected_product": "PowerLogic ION",
+    "risk_score": 83.6
+  },
+  {
+    "id": "CVE-2023-29150",
+    "vendor": "Schneider Electric",
+    "description": "Schneider Electric EcoStruxure Control Expert has a path traversal vulnerability allowing an attacker to read arbitrary files from the engineering workstation.",
+    "cvss_score": 7.5,
+    "cvss_vector": "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "severity": "HIGH",
+    "published": "2023-06-14",
+    "cwe": "CWE-22",
+    "affected_product": "EcoStruxure Control Expert",
+    "risk_score": 70.0
+  },
+  {
+    "id": "CVE-2023-0228",
+    "vendor": "ABB",
+    "description": "ABB Ability Symphony Plus S+ Operations has an authentication bypass vulnerability in the web interface that allows unauthenticated access to historian data.",
+    "cvss_score": 7.3,
+    "cvss_vector": "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "severity": "HIGH",
+    "published": "2023-01-17",
+    "cwe": "CWE-287",
+    "affected_product": "Symphony Plus S+ Operations",
+    "risk_score": 68.8
+  },
+  {
+    "id": "CVE-2022-34151",
+    "vendor": "ABB",
+    "description": "ABB Drive Composer pro and entry allows an attacker to place malicious DLL files in the installation directory for privilege escalation.",
+    "cvss_score": 7.8,
+    "cvss_vector": "AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+    "severity": "HIGH",
+    "published": "2022-09-27",
+    "cwe": "CWE-427",
+    "affected_product": "Drive Composer",
+    "risk_score": 66.8
+  },
+  {
+    "id": "CVE-2022-38465",
+    "vendor": "Siemens",
+    "description": "A vulnerability in Siemens S7-1200 and S7-1500 CPUs could allow attackers to decrypt and modify communication between the CPU and TIA Portal.",
+    "cvss_score": 7.7,
+    "cvss_vector": "AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+    "severity": "HIGH",
+    "published": "2022-10-11",
+    "cwe": "CWE-321",
+    "affected_product": "SIMATIC S7-1200/1500",
+    "risk_score": 56.2
+  },
+  {
+    "id": "CVE-2023-41373",
+    "vendor": "Honeywell",
+    "description": "A vulnerability in Honeywell DCS Platform could allow a local attacker with engineering workstation access to escalate privileges.",
+    "cvss_score": 6.7,
+    "cvss_vector": "AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+    "severity": "MEDIUM",
+    "published": "2023-10-22",
+    "cwe": "CWE-269",
+    "affected_product": "DCS Platform",
+    "risk_score": 50.2
+  }
+]

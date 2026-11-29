@@ -1,28 +1,13 @@
-"""
-threat_dashboard.py
--------------------
-ICS / OT Threat Intelligence Dashboard
+"""ICS/OT CVE dashboard with validation and experimental risk scoring."""
 
-Fetches real CVE data from the NIST National Vulnerability Database (NVD)
-for common ICS vendors (Siemens, Schneider Electric, Rockwell Automation,
-Honeywell, ABB), calculates a prioritised risk score, and generates an
-HTML threat intelligence report.
-
-Why this matters:
-  Asset owners need to prioritise which ICS vulnerabilities to patch first.
-  This tool automates CVE collection → enrichment → risk scoring → reporting.
-
-Usage:
-    python threat_dashboard.py              # live NVD API
-    python threat_dashboard.py --offline    # use bundled sample data (no internet)
-"""
-
+import argparse
+from html import escape
 import json
 import os
-import argparse
+import re
 import time
-from datetime import datetime
-from typing import List, Dict, Any
+from datetime import datetime, timezone
+from typing import Any, Dict, List
 
 try:
     import requests
@@ -31,20 +16,12 @@ except ImportError:
     HAS_REQUESTS = False
 
 
-# ── Config ───────────────────────────────────────────────────────────────────
-ICS_VENDORS = [
-    "Siemens",
-    "Schneider Electric",
-    "Rockwell Automation",
-    "Honeywell",
-    "ABB",
-]
-
+ICS_VENDORS = ["Siemens", "Schneider Electric", "Rockwell Automation", "Honeywell", "ABB"]
 NVD_API_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 RESULTS_DIR = "results"
+CVE_RE = re.compile(r"^CVE-\d{4}-\d{4,}$")
 
 
-# ── Sample offline data ───────────────────────────────────────────────────────
 SAMPLE_CVES: List[Dict[str, Any]] = [
     {
         "id": "CVE-2023-38380", "vendor": "Siemens",
@@ -142,6 +119,22 @@ def compute_risk_score(cve: Dict[str, Any]) -> float:
     return min(base + bonus, 100.0)
 
 
+def validate_cve(cve: Dict[str, Any]) -> bool:
+    """Reject malformed records before scoring or rendering."""
+    cve_id = str(cve.get("id", "")).strip()
+    if not CVE_RE.match(cve_id):
+        return False
+    try:
+        score = float(cve.get("cvss_score", -1))
+    except (TypeError, ValueError):
+        return False
+    if not 0.0 <= score <= 10.0:
+        return False
+    if cve.get("severity") not in {"NONE", "LOW", "MEDIUM", "HIGH", "CRITICAL", "UNKNOWN"}:
+        return False
+    return isinstance(cve.get("description"), str) and bool(cve["description"].strip())
+
+
 # ── NVD API ───────────────────────────────────────────────────────────────────
 def fetch_nvd_cves(keyword: str, max_results: int = 5) -> List[Dict[str, Any]]:
     """Query the NIST NVD API for CVEs matching keyword."""
@@ -170,14 +163,31 @@ def fetch_nvd_cves(keyword: str, max_results: int = 5) -> List[Dict[str, Any]]:
             else:
                 score, vector, severity = 0.0, "", "UNKNOWN"
             published = cve_data.get("published", "")[:10]
-            results.append({
+            cwe = ""
+            weaknesses = cve_data.get("weaknesses", [])
+            if weaknesses:
+                descriptions = weaknesses[0].get("description", [])
+                cwe = next((d["value"] for d in descriptions if d.get("lang") == "en"), "")
+            record = {
                 "id": cve_id, "vendor": keyword, "description": desc,
                 "cvss_score": score, "cvss_vector": vector,
-                "severity": severity, "published": published,
-                "cwe": "", "affected_product": "",
-            })
+                "severity": severity.upper(), "published": published,
+                "cwe": cwe, "affected_product": "",
+            }
+            if validate_cve(record):
+                results.append(record)
         return results
-    except Exception:
+    except requests.Timeout:
+        print(f"[!] NVD timed out for {keyword}")
+        return []
+    except requests.HTTPError as exc:
+        print(f"[!] NVD HTTP error for {keyword}: {exc}")
+        return []
+    except requests.RequestException as exc:
+        print(f"[!] NVD request failed for {keyword}: {exc}")
+        return []
+    except (ValueError, KeyError, TypeError) as exc:
+        print(f"[!] Invalid NVD response for {keyword}: {exc}")
         return []
 
 
@@ -205,20 +215,27 @@ def render_html(cves: List[Dict[str, Any]], out_dir: str) -> str:
     rows = ""
     for c in cves_sorted:
         sev_col = SEVERITY_COLOUR.get(c["severity"], "#6b7280")
+        cve_id = escape(str(c["id"]))
+        vendor = escape(str(c["vendor"]))
+        product = escape(str(c.get("affected_product", "")))
+        description = escape(str(c["description"])[:180])
+        severity = escape(str(c["severity"]))
+        cwe = escape(str(c.get("cwe", "")))
+        published = escape(str(c["published"]))
         rows += f"""
         <tr>
-          <td><code style="font-size:0.78rem">{c['id']}</code></td>
-          <td><strong>{c['vendor']}</strong><br><small>{c.get('affected_product','')}</small></td>
-          <td style="font-size:0.82rem;max-width:260px">{c['description'][:180]}…</td>
+          <td><code style="font-size:0.78rem">{cve_id}</code></td>
+          <td><strong>{vendor}</strong><br><small>{product}</small></td>
+          <td style="font-size:0.82rem;max-width:260px">{description}...</td>
           <td style="text-align:center">
             <span style="background:{sev_col};color:white;border-radius:4px;padding:2px 8px;font-size:0.75rem;font-weight:700">
-              {c['severity']}
+              {severity}
             </span><br>
             <small>CVSS {c['cvss_score']}</small>
           </td>
           <td>{score_bar(c['risk_score'])}</td>
-          <td style="font-size:0.78rem">{c.get('cwe','')}</td>
-          <td style="font-size:0.78rem">{c['published']}</td>
+          <td style="font-size:0.78rem">{cwe}</td>
+          <td style="font-size:0.78rem">{published}</td>
         </tr>"""
 
     vendor_counts = {}
@@ -270,7 +287,7 @@ def render_html(cves: List[Dict[str, Any]], out_dir: str) -> str:
     <tbody>{rows}</tbody>
   </table>
 </div>
-<div class="generated">Generated by ICS Threat Intelligence Dashboard · {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}</div>
+<div class="generated">Generated by ICS Threat Intelligence Dashboard · {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}</div>
 </body>
 </html>"""
 
@@ -290,10 +307,10 @@ def main() -> None:
     os.makedirs(RESULTS_DIR, exist_ok=True)
 
     if args.offline or not HAS_REQUESTS:
-        print("[→] Using offline sample CVE data …")
+        print("[->] Using offline sample CVE data")
         cves = SAMPLE_CVES.copy()
     else:
-        print("[→] Querying NIST NVD API for ICS CVEs …")
+        print("[->] Querying NIST NVD API for ICS CVEs")
         cves = []
         for vendor in ICS_VENDORS:
             print(f"    Fetching: {vendor}")
@@ -312,6 +329,10 @@ def main() -> None:
             cves = SAMPLE_CVES.copy()
 
     # Score
+    cves = [dict(cve) for cve in cves if validate_cve(cve)]
+    if not cves:
+        print("[!] No valid CVE records were available")
+        cves = [dict(cve) for cve in SAMPLE_CVES if validate_cve(cve)]
     for cve in cves:
         cve["risk_score"] = compute_risk_score(cve)
 
@@ -325,13 +346,13 @@ def main() -> None:
 
     # Console summary
     cves_sorted = sorted(cves, key=lambda c: c["risk_score"], reverse=True)
-    print(f"\n── Top 5 Highest-Risk ICS CVEs ────────────────────────────")
+    print("\nTop 5 Highest-Risk ICS CVEs")
     for i, c in enumerate(cves_sorted[:5], 1):
         print(f"  [{i}] {c['id']:20s}  Risk={c['risk_score']:5.1f}  CVSS={c['cvss_score']}  {c['vendor']}")
-        print(f"      {c['description'][:90]}…")
+        print(f"      {c['description'][:90]}...")
 
-    print(f"\n[✓] HTML report saved → {html_path}")
-    print(f"[✓] JSON scores saved → {json_path}")
+    print(f"\n[+] HTML report saved -> {html_path}")
+    print(f"[+] JSON scores saved -> {json_path}")
     print(f"\n    Open {html_path} in your browser to view the dashboard.")
 
 
