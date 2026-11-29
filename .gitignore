@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+project1_anomaly_detector/data/
+project1_anomaly_detector/results/
+project2_scada_analyzer/results/
+project3_threat_dashboard/results/
