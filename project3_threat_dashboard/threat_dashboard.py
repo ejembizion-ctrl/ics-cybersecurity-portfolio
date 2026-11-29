@@ -25,38 +25,43 @@ CVE_RE = re.compile(r"^CVE-\d{4}-\d{4,}$")
 SAMPLE_CVES: List[Dict[str, Any]] = [
     {
         "id": "CVE-2023-38380", "vendor": "Siemens",
-        "description": "A vulnerability in Siemens SIMATIC S7-300 PLCs allows remote attackers to cause denial of service via crafted Modbus packets.",
-        "cvss_score": 9.1, "cvss_vector": "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-        "severity": "CRITICAL", "published": "2023-09-12",
-        "cwe": "CWE-400", "affected_product": "SIMATIC S7-300",
+        "description": "A memory-release defect in several Siemens web-server implementations could allow a network attacker to cause a denial-of-service condition.",
+        "cvss_score": 7.5, "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+        "severity": "HIGH", "published": "2023-12-12",
+        "cwe": "CWE-400", "affected_product": "SIMATIC communication products",
+        "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2023-38380",
     },
     {
-        "id": "CVE-2023-29150", "vendor": "Schneider Electric",
-        "description": "Schneider Electric EcoStruxure Control Expert has a path traversal vulnerability allowing an attacker to read arbitrary files from the engineering workstation.",
-        "cvss_score": 7.5, "cvss_vector": "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
-        "severity": "HIGH", "published": "2023-06-14",
-        "cwe": "CWE-22", "affected_product": "EcoStruxure Control Expert",
+        "id": "CVE-2023-29150", "vendor": "mySCADA Technologies",
+        "description": "mySCADA myPRO versions 8.26.0 and earlier have parameters that an authenticated user could exploit to inject arbitrary operating-system commands.",
+        "cvss_score": 8.8, "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+        "severity": "HIGH", "published": "2023-04-27",
+        "cwe": "CWE-78", "affected_product": "myPRO",
+        "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2023-29150",
     },
     {
         "id": "CVE-2022-3752", "vendor": "Rockwell Automation",
-        "description": "An improper input validation vulnerability in Rockwell Automation FactoryTalk Linx may allow an unauthenticated threat actor to send malformed CIP requests.",
-        "cvss_score": 8.8, "cvss_vector": "AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+        "description": "An NVD-listed Rockwell Automation vulnerability affecting CompactLogix 5480 and related products.",
+        "cvss_score": 8.6, "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:N/A:H",
         "severity": "HIGH", "published": "2022-11-03",
-        "cwe": "CWE-20", "affected_product": "FactoryTalk Linx",
+        "cwe": "CWE-20", "affected_product": "CompactLogix 5480",
+        "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2022-3752",
     },
     {
-        "id": "CVE-2023-1709", "vendor": "Honeywell",
-        "description": "Honeywell Experion PKS C300 Controller has an out-of-bounds write vulnerability that could allow a remote attacker to execute arbitrary code.",
-        "cvss_score": 9.8, "cvss_vector": "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-        "severity": "CRITICAL", "published": "2023-04-04",
-        "cwe": "CWE-787", "affected_product": "Experion PKS C300",
+        "id": "CVE-2023-1709", "vendor": "Siemens / Datalogics",
+        "description": "Datalogics APDFL versions 18.0.4PlusP1e and earlier contain a stack-based buffer overflow that could cause a crash while rendering corrupted-font documents.",
+        "cvss_score": 7.8, "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+        "severity": "HIGH", "published": "2023-06-07",
+        "cwe": "CWE-787", "affected_product": "JT2Go / Teamcenter Visualization / APDFL",
+        "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2023-1709",
     },
     {
         "id": "CVE-2023-0228", "vendor": "ABB",
-        "description": "ABB Ability Symphony Plus S+ Operations has an authentication bypass vulnerability in the web interface that allows unauthenticated access to historian data.",
-        "cvss_score": 7.3, "cvss_vector": "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
-        "severity": "HIGH", "published": "2023-01-17",
+        "description": "Improper authentication in ABB Symphony Plus S+ Operations affects 2.x and 3.x releases.",
+        "cvss_score": 8.8, "cvss_vector": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "severity": "HIGH", "published": "2023-03-02",
         "cwe": "CWE-287", "affected_product": "Symphony Plus S+ Operations",
+        "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2023-0228",
     },
     {
         "id": "CVE-2022-38465", "vendor": "Siemens",
@@ -64,6 +69,7 @@ SAMPLE_CVES: List[Dict[str, Any]] = [
         "cvss_score": 7.7, "cvss_vector": "AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
         "severity": "HIGH", "published": "2022-10-11",
         "cwe": "CWE-321", "affected_product": "SIMATIC S7-1200/1500",
+        "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2022-38465",
     },
     {
         "id": "CVE-2023-3595", "vendor": "Rockwell Automation",
@@ -71,27 +77,31 @@ SAMPLE_CVES: List[Dict[str, Any]] = [
         "cvss_score": 9.8, "cvss_vector": "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
         "severity": "CRITICAL", "published": "2023-07-12",
         "cwe": "CWE-787", "affected_product": "ControlLogix 1756",
+        "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2023-3595",
     },
     {
-        "id": "CVE-2023-41373", "vendor": "Honeywell",
-        "description": "A vulnerability in Honeywell DCS Platform could allow a local attacker with engineering workstation access to escalate privileges.",
-        "cvss_score": 6.7, "cvss_vector": "AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
-        "severity": "MEDIUM", "published": "2023-10-22",
-        "cwe": "CWE-269", "affected_product": "DCS Platform",
+        "id": "CVE-2023-41373", "vendor": "F5",
+        "description": "A directory-traversal vulnerability in the BIG-IP Configuration Utility may allow an authenticated attacker to execute commands on the appliance.",
+        "cvss_score": 9.9, "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+        "severity": "CRITICAL", "published": "2023-10-10",
+        "cwe": "CWE-22", "affected_product": "BIG-IP",
+        "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2023-41373",
     },
     {
-        "id": "CVE-2022-34151", "vendor": "ABB",
-        "description": "ABB Drive Composer pro and entry allows an attacker to place malicious DLL files in the installation directory for privilege escalation.",
-        "cvss_score": 7.8, "cvss_vector": "AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
-        "severity": "HIGH", "published": "2022-09-27",
-        "cwe": "CWE-427", "affected_product": "Drive Composer",
+        "id": "CVE-2022-34151", "vendor": "OMRON",
+        "description": "Hard-coded credentials in OMRON NJ/NX/NX1 controllers, Sysmac Studio, and NA-series programmable terminals may allow access to affected controllers.",
+        "cvss_score": 9.8, "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "severity": "CRITICAL", "published": "2022-07-04",
+        "cwe": "CWE-798", "affected_product": "NJ/NX/NX1 and Sysmac Studio",
+        "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2022-34151",
     },
     {
         "id": "CVE-2023-27975", "vendor": "Schneider Electric",
-        "description": "Schneider Electric PowerLogic ION monitors have a CWE-306 (missing authentication) that allows remote attackers to change device configuration.",
-        "cvss_score": 8.1, "cvss_vector": "AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
-        "severity": "HIGH", "published": "2023-03-21",
-        "cwe": "CWE-306", "affected_product": "PowerLogic ION",
+        "description": "Insufficiently protected credentials in EcoStruxure Control Expert may allow local unauthorized access to a project file.",
+        "cvss_score": 7.1, "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+        "severity": "HIGH", "published": "2024-02-14",
+        "cwe": "CWE-522", "affected_product": "EcoStruxure Control Expert",
+        "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2023-27975",
     },
 ]
 
@@ -135,6 +145,37 @@ def validate_cve(cve: Dict[str, Any]) -> bool:
     return isinstance(cve.get("description"), str) and bool(cve["description"].strip())
 
 
+def extract_cvss(metrics: Dict[str, Any]):
+    """Prefer NVD CVSS v3.1, then v3.0, v2.0, preserving vectors and severity."""
+    candidates = (
+        ("cvssMetricV40", "cvssData"),
+        ("cvssMetricV31", "cvssData"),
+        ("cvssMetricV30", "cvssData"),
+        ("cvssMetricV2", "cvssData"),
+    )
+    for metric_name, data_name in candidates:
+        metric_list = metrics.get(metric_name, [])
+        if not isinstance(metric_list, list):
+            continue
+        primary = next((item for item in metric_list
+                        if item.get("type") == "Primary"), None)
+        selected = primary or (metric_list[0] if metric_list else None)
+        if not selected:
+            continue
+        cvss_data = selected.get(data_name, {})
+        score = cvss_data.get("baseScore")
+        if metric_name == "cvssMetricV2":
+            score = cvss_data.get("baseScore")
+            vector = cvss_data.get("vectorString", "")
+            severity = selected.get("baseSeverity", cvss_data.get("baseSeverity", "UNKNOWN"))
+        else:
+            vector = cvss_data.get("vectorString", "")
+            severity = cvss_data.get("baseSeverity", "UNKNOWN")
+        if isinstance(score, (int, float)):
+            return float(score), str(vector), str(severity).upper()
+    return 0.0, "", "UNKNOWN"
+
+
 # ── NVD API ───────────────────────────────────────────────────────────────────
 def fetch_nvd_cves(keyword: str, max_results: int = 5) -> List[Dict[str, Any]]:
     """Query the NIST NVD API for CVEs matching keyword."""
@@ -153,15 +194,8 @@ def fetch_nvd_cves(keyword: str, max_results: int = 5) -> List[Dict[str, Any]]:
                 (d["value"] for d in cve_data.get("descriptions", []) if d["lang"] == "en"),
                 "No description."
             )
-            metrics  = cve_data.get("metrics", {})
-            cvss_v31 = metrics.get("cvssMetricV31", [])
-            if cvss_v31:
-                cvss_data = cvss_v31[0]["cvssData"]
-                score     = cvss_data.get("baseScore", 0.0)
-                vector    = cvss_data.get("vectorString", "")
-                severity  = cvss_data.get("baseSeverity", "UNKNOWN")
-            else:
-                score, vector, severity = 0.0, "", "UNKNOWN"
+            metrics = cve_data.get("metrics", {})
+            score, vector, severity = extract_cvss(metrics)
             published = cve_data.get("published", "")[:10]
             cwe = ""
             weaknesses = cve_data.get("weaknesses", [])

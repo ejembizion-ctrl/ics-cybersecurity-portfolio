@@ -44,3 +44,28 @@ def test_html_report_escapes_user_and_api_text(tmp_path):
     assert "&lt;script&gt;" in report
     assert "&lt;img" in report
     assert "<script>alert(1)</script>" not in report
+
+
+def test_cvss_extraction_supports_v31_and_v30():
+    v31 = {
+        "cvssMetricV31": [{
+            "type": "Primary",
+            "cvssData": {
+                "baseScore": 9.8,
+                "baseSeverity": "CRITICAL",
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+            },
+        }]
+    }
+    assert threat_dashboard.extract_cvss(v31)[0] == 9.8
+    v30 = {
+        "cvssMetricV30": [{
+            "type": "Primary",
+            "cvssData": {
+                "baseScore": 7.5,
+                "baseSeverity": "HIGH",
+                "vectorString": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+            },
+        }]
+    }
+    assert threat_dashboard.extract_cvss(v30)[1].startswith("CVSS:3.0/")

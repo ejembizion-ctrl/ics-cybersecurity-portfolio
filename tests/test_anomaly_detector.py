@@ -32,3 +32,13 @@ def test_chronological_split_and_normal_only_training():
     assert len(test) == 30
     assert normal_train["label"].eq(0).all()
     assert test["timestamp"].min() > normal_train["timestamp"].max()
+
+
+def test_contamination_experiment_runs_comparable_models():
+    df = generate_data.generate_normal_process(100, 42)
+    normal_train, test = detector.chronological_split(df)
+    results = detector.contamination_experiment(normal_train, test)
+    assert len(results) == 5
+    assert {result["model"] for result in results} == {
+        "isolation_forest", "normal_only_zscore"
+    }

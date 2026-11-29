@@ -64,10 +64,21 @@ def build_raw_modbus(transaction_id: int, unit_id: int, func_code: int,
             raise ValueError("A single-write request needs a value")
         pdu = struct.pack(">BHH", func_code, address, value)
     elif func_code == 0x0F:
-        pdu = struct.pack(">BHHBH", func_code, address, quantity, 1, 1 if value in (1, 65535) else 0)
+        coil_count = max(1, quantity)
+        byte_count = (coil_count + 7) // 8
+        coil_bytes = bytearray(byte_count)
+        for offset in range(coil_count):
+            coil_value = 1 if value is None or value != 0 else 0
+            if coil_value:
+                coil_bytes[offset // 8] |= 1 << (offset % 8)
+        pdu = struct.pack(">BHHB", func_code, address, coil_count, byte_count) + bytes(coil_bytes)
     elif func_code == 0x10:
-        pdu = struct.pack(">BHHB H".replace(" ", ""), func_code, address, quantity, 2,
-                          value if value is not None else 0)
+        register_count = max(1, quantity)
+        register_values = [value if value is not None else 0] * register_count
+        if any(not 0 <= item <= 65535 for item in register_values):
+            raise ValueError("Register values must be 0-65535")
+        pdu = struct.pack(">BHHB", func_code, address, register_count, 2 * register_count)
+        pdu += struct.pack(">" + "H" * register_count, *register_values)
     else:
         pdu = struct.pack(">BH", func_code, address)
     length = 1 + len(pdu)
@@ -99,10 +110,22 @@ def parse_modbus_tcp(raw: bytes) -> dict:
         if len(pdu) != 5:
             raise ValueError("Invalid single-write PDU length")
         address, value = struct.unpack(">HH", pdu[1:])
-    elif function_code in (0x0F, 0x10):
+    elif function_code == 0x0F:
         if len(pdu) < 6:
-            raise ValueError("Invalid multiple-write PDU")
+            raise ValueError("Invalid multiple-coil PDU")
         address, quantity = struct.unpack(">HH", pdu[1:5])
+        byte_count = pdu[5]
+        if len(pdu) != 6 + byte_count:
+            raise ValueError("Invalid multiple-coil byte count")
+    elif function_code == 0x10:
+        if len(pdu) < 6:
+            raise ValueError("Invalid multiple-register PDU")
+        address, quantity = struct.unpack(">HH", pdu[1:5])
+        byte_count = pdu[5]
+        if byte_count != quantity * 2 or len(pdu) != 6 + byte_count:
+            raise ValueError("Invalid multiple-register byte count")
+        if quantity:
+            value = struct.unpack(">H", pdu[6:8])[0]
     elif len(pdu) >= 3:
         address = struct.unpack(">H", pdu[1:3])[0]
 

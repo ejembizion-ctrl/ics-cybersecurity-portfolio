@@ -1,6 +1,7 @@
 """Chronological, normal-only training and held-out evaluation."""
 
 import argparse
+import json
 import os
 
 import matplotlib.dates as mdates
@@ -15,6 +16,7 @@ DATA_PATH = "data/ics_sensor_data.csv"
 RESULTS_DIR = "results"
 FEATURES = ["temperature", "pressure", "flow_rate", "pH", "valve_position"]
 RANDOM_STATE = 42
+CONTAMINATION_VALUES = (0.01, 0.02, 0.05, 0.10)
 
 
 def load_data(path: str) -> pd.DataFrame:
@@ -70,6 +72,37 @@ def evaluate(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
     }
 
 
+def predict_zscore_baseline(normal_train: pd.DataFrame, test: pd.DataFrame,
+                            threshold: float = 3.0) -> np.ndarray:
+    """Simple normal-only baseline: flag observations outside 3 training SDs."""
+    train_values = normal_train[FEATURES].values
+    means = train_values.mean(axis=0)
+    stds = train_values.std(axis=0)
+    stds = np.where(stds == 0, 1.0, stds)
+    z_scores = np.abs((test[FEATURES].values - means) / stds)
+    return (z_scores.max(axis=1) > threshold).astype(int)
+
+
+def contamination_experiment(normal_train: pd.DataFrame, test: pd.DataFrame) -> list:
+    experiment = []
+    for contamination in CONTAMINATION_VALUES:
+        model, scaler = train_model(normal_train, contamination)
+        prediction = predict(model, scaler, test)
+        metrics = evaluate(test["label"].to_numpy(), prediction)
+        experiment.append({
+            "model": "isolation_forest",
+            "contamination": contamination,
+            **metrics,
+        })
+    baseline = predict_zscore_baseline(normal_train, test)
+    experiment.append({
+        "model": "normal_only_zscore",
+        "threshold": 3.0,
+        **evaluate(test["label"].to_numpy(), baseline),
+    })
+    return experiment
+
+
 def plot_results(df: pd.DataFrame, y_pred: np.ndarray, out_dir: str) -> str:
     os.makedirs(out_dir, exist_ok=True)
     anomaly_mask = y_pred == 1
@@ -94,9 +127,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", default=DATA_PATH)
     parser.add_argument("--results", default=RESULTS_DIR)
+    parser.add_argument("--train-fraction", type=float, default=0.70)
     args = parser.parse_args()
+    if not 0.5 <= args.train_fraction < 1.0:
+        parser.error("--train-fraction must be at least 0.5 and less than 1.0")
     df = load_data(args.data)
-    normal_train, test = chronological_split(df)
+    normal_train, test = chronological_split(df, args.train_fraction)
     model, scaler = train_model(normal_train)
     y_pred = predict(model, scaler, test)
     metrics = evaluate(test["label"].to_numpy(), y_pred)
@@ -112,6 +148,19 @@ def main() -> None:
     print(f"Confusion matrix: TP={cm['tp']} FP={cm['fp']} FN={cm['fn']} TN={cm['tn']}")
     print(f"False-positive rate: {metrics['false_positive_rate']:.1%}")
     print(f"Detection rate: {metrics['detection_rate']:.1%}")
+    experiments = contamination_experiment(normal_train, test)
+    print("\nContamination and baseline comparison:")
+    for result in experiments:
+        cm = result["confusion_matrix"]
+        setting = (f"contamination={result['contamination']}" if "contamination" in result
+                   else "zscore threshold=3.0")
+        print(f"  {result['model']} ({setting}) "
+              f"FP={cm['fp']} FN={cm['fn']} "
+              f"detection={result['detection_rate']:.1%}")
+    os.makedirs(args.results, exist_ok=True)
+    experiment_path = os.path.join(args.results, "experiment_results.json")
+    with open(experiment_path, "w", encoding="utf-8") as file:
+        json.dump(experiments, file, indent=2)
     print("Plot:", plot_results(test, y_pred, args.results))
 
 

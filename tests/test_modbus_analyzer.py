@@ -51,3 +51,24 @@ def test_register_scan_uses_60_second_window():
         ))
     detector.analyse(packets)
     assert any(alert.alert_type == "REGISTER_SCAN" for alert in detector.alerts)
+
+
+def test_multiple_register_packet_round_trip():
+    raw = modbus.build_raw_modbus(
+        99, 3, 0x10, address=25, value=65535, quantity=2
+    )
+    parsed = modbus.parse_modbus_tcp(raw)
+    assert parsed["function_code"] == 0x10
+    assert parsed["register_address"] == 25
+    assert parsed["quantity"] == 2
+    assert parsed["register_value"] == 65535
+
+
+def test_multiple_coil_packet_has_valid_byte_count():
+    raw = modbus.build_raw_modbus(
+        100, 3, 0x0F, address=10, value=1, quantity=9
+    )
+    parsed = modbus.parse_modbus_tcp(raw)
+    assert parsed["function_code"] == 0x0F
+    assert parsed["register_address"] == 10
+    assert parsed["quantity"] == 9

@@ -55,3 +55,8 @@ pytest -q
 ## Requirements
 
 Python 3.10 or newer is recommended. See `requirements.txt`.
+
+## Research documentation
+
+- [Research methodology and limitations](RESEARCH.md)
+- [Synthetic and vulnerability data provenance](DATA_PROVENANCE.md)
