@@ -2,7 +2,7 @@
 
 ## Scope
 
-This repository is an educational ICS/OT cybersecurity portfolio. It demonstrates synthetic telemetry analysis, simulated Modbus traffic inspection, and experimental vulnerability prioritisation. It does not claim operational detection performance or provide a production control-system deployment.
+This repository is an educational ICS/OT cybersecurity portfolio. It demonstrates synthetic telemetry analysis, simulated Modbus traffic inspection, and experimental vulnerability prioritisation.
 
 ## Architecture
 
